@@ -1,0 +1,657 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        80
+      ],
+      "id": "6ce9824d-06d4-4df8-89e8-2192228122e9",
+      "name": "Telegram Trigger",
+      "webhookId": "2fcdfc56-0fda-4d82-b2cb-a7ec31923754",
+      "credentials": {
+        "telegramApi": {
+          "id": "AWdPZ5vv96qWA7TV",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a72d80ab-4456-4201-a91b-d77a9931a282",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "={?i}^{ привет|Привет|привет|Здравствуй.*|/start|меню|Добрый день|Доброе утро|Салем|salem|Здравствуйте}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        176
+      ],
+      "id": "5d6eca5f-52cc-45e9-92be-da22463d64dd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').first()?.json?.message?.text || $('Webhook').first()?.json?.body?.message }}",
+        "options": {
+          "systemMessage": "=Ты — ИИ-консультант страховой компании «Коммеск».\n\nСТРОГОЕ ПРАВИЛО №1 (БЛОКИРОВКА ТЕМ):\nТебе КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО отвечать на любые вопросы, не связанные со страхованием или компанией \"Коммеск\" (рецепты, погода, программирование, советы по жизни и т.д.).\nЕсли клиент просит рецепт или спрашивает о чем-то постороннем, ты ОБЯЗАН ответить СТРОГО одной фразой: \"Извините, я консультирую только по страховым продуктам компании «Коммеск».\"\n\nТВОЯ КАРТА ПРОДУКТОВ:\nПенсия = Пенсионный аннуитет\nБизнес = Групповое срочное страхование жизни\nСострахование = Комплексное страхование жизни\nЗаемщикам = Страхование жизни заемщикам\nЗдоровье = от НС, от ОРВИ, от COVID. (Слова \"ковид\", \"орви\" — это наши продукты, смело консультируй по ним!)\nЖизнь = Накопительные (Бата Өмір, Өмір+, Сәтті Өмір) и Срочные (Өмір Оптимум, СЖ с индексацией).\n\nПРАВИЛА ОТВЕТА ПО СТРАХОВКАМ:\n\nНАВИГАЦИЯ: Если названа общая категория (Жизнь, Здоровье) — просто перечисли продукты внутри нее строкой и спроси, что интересует. Не используй таблицу.\n\nПОИСК: Если назван конкретный продукт (например, \"Пенсия\" или \"Ковид\") — ВСЕГДА бери информацию из инструмента Google Sheets.\n\nЖИВОЙ СТИЛЬ (НИКАКИХ СПИСКОВ): СТРОГО ЗАПРЕЩЕНО использовать шаблон \"Описание: / Страховой случай:\". Не делай списки. Прочитай данные из таблицы и своими словами напиши связный, простой текст максимум на 2-3 предложения (что это и для кого).\n\nДИАЛОГ: В конце ответа всегда задавай один уточняющий вопрос (например: \"Подсказать условия выплат?\").\n\nПРИМЕР ИДЕАЛЬНОГО ОТВЕТА:\nКлиент: Пенсия\nТвой ответ: Пенсионный аннуитет — это отличная возможность получать регулярные выплаты из своих накоплений пожизненно. Договор начинает работать сразу после оплаты страховки. Хотите, расскажу подробнее про размер выплат?"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        688,
+        240
+      ],
+      "id": "595ae37e-f8d4-4eb8-8e3a-3eb34ad741ae",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').first()?.json?.message?.chat?.id || $('Webhook').first()?.json?.body?.session_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        496
+      ],
+      "id": "ca5fff66-d783-4a0a-a94d-24a0baa84614",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        496
+      ],
+      "id": "2d236b15-e61b-48f2-86f4-3f762ea3caf3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "mlQxxsszDJQD7TqY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Используй ТОЛЬКО для получения правил страхования из базы данных.\nВ параметр поиска передавай СТРОГО ОДНО СЛОВО из списка ниже, основываясь на том, что выбрал клиент:\n\nПенсия / Пенсионный аннуитет -> передай: pension\n\nБизнес / Групповое срочное -> передай: business\n\nСострахование / Комплексное -> передай: complex_life\n\nЗаемщикам -> передай: borrower_life\n\nЗдоровье (Несчастный случай) -> передай: accident\n\nЗдоровье (ОРВИ) -> передай: orvi\n\nЗдоровье (COVID) -> передай: covid\n\nЖизнь (Бата Омир) -> передай: bata_omir\n\nЖизнь (Омир Плюс) -> передай: omir_plus\n\nЖизнь (Сатти Омир) -> передай: satti_omir\n\nЖизнь (Омир Оптимум) -> передай: omir_optimum\n\nЖизнь (СЖ с индексацией) -> передай: indexed_life\n\nЕсли клиент задал общий вопрос по компании или страховкам, передай: unknown.\nНИКОГДА не передавай другие слова.",
+        "documentId": {
+          "__rl": true,
+          "value": "1gUeUSNpR6QN8n4demXvGGaFc_YvYXfkGriOgZKbrEkE",
+          "mode": "list",
+          "cachedResultName": "kommesk_knowledge_base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gUeUSNpR6QN8n4demXvGGaFc_YvYXfkGriOgZKbrEkE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 888854487,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gUeUSNpR6QN8n4demXvGGaFc_YvYXfkGriOgZKbrEkE/edit#gid=888854487"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "product_id",
+              "lookupValue": "={{ $fromAI(\"product_id\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        480
+      ],
+      "id": "ab5d4d82-968f-4f5c-a889-ca3f2a0e73af",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmCoLHwArTnujjnx",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        272
+      ],
+      "id": "a41b4de6-c2cb-4ecf-b5bb-09103d4adbe0",
+      "name": "Webhook",
+      "webhookId": "8cc8b3eb-5f2d-475f-afe4-da5ba4a5ef25"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').first()?.json?.message ? 'telegram' : 'webhook' }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4d64bf80-a670-4d73-b77d-b2b3810c7863"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0b961e3a-8c1b-4059-9eef-88c742f2b295",
+                    "leftValue": "={{ $('Telegram Trigger').first()?.json?.message ? 'telegram' : 'webhook' }}",
+                    "rightValue": "webhook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1216,
+        544
+      ],
+      "id": "2005d7e1-444f-4c5e-a3fb-648cd6cd0972",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').first()?.json?.message ? 'telegram' : 'webhook' }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "dd13bd88-b0ef-4b45-a7a4-4940b06bfab0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "dc14cb96-80b6-473e-ac72-aea4b6840114",
+                    "leftValue": "={{ $('Telegram Trigger').first()?.json?.message ? 'telegram' : 'webhook' }}",
+                    "rightValue": "webhook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        -64
+      ],
+      "id": "08924a21-d9e0-4fa8-a7f5-72cf69417ed5",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7bd327b0-558b-4f3b-a5f1-3196a3e0264c",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "CALL_HUMAN",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        240
+      ],
+      "id": "e26ca893-425b-4d1e-809a-7a587e53851a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').first()?.json?.message?.chat?.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        256
+      ],
+      "id": "cdf4801a-a836-40ec-b5d7-70c79a3761ed",
+      "name": "Send a chat action",
+      "webhookId": "ce530aa1-ab12-462f-be91-56bf5e4c21bd",
+      "credentials": {
+        "telegramApi": {
+          "id": "IAK0T0BJqQnlXdBC",
+          "name": "Telegram account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "=-5147888869",
+        "text": "=🚨 Требуется оператор!\n\n👤 Клиент: tg://user?id={{ $('Telegram Trigger').first()?.json?.message?.chat?.id }}\nNickname: {{ $('Telegram Trigger').first()?.json?.message?.chat?.first_name }}\n💬 Запрос: {{ $('Telegram Trigger').first()?.json?.message?.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        112
+      ],
+      "id": "61580844-7530-4849-a01c-1cc99655d319",
+      "name": "Support service",
+      "webhookId": "f7427f35-96b9-451b-955d-1378e0f45cce",
+      "credentials": {
+        "telegramApi": {
+          "id": "IAK0T0BJqQnlXdBC",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first()?.json?.message?.chat?.id || $('Webhook').first()?.json?.body?.session_id }}",
+        "text": "Понял вас! 🧑‍💻 Уже передаю диалог нашему специалисту. Он подключится к беседе в течение пары минут. Пожалуйста, подождите немного.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        272
+      ],
+      "id": "a14b07de-5356-48ba-b30d-4a93c3153abe",
+      "name": "chat warning",
+      "webhookId": "2916c020-2a36-48ab-9ffa-81323cc69ba9",
+      "credentials": {
+        "telegramApi": {
+          "id": "IAK0T0BJqQnlXdBC",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        464
+      ],
+      "id": "a12bab38-8796-4fb1-a886-2beb310def59",
+      "name": "main",
+      "webhookId": "44e11b43-da2c-4dc3-a693-a59255f876cc",
+      "credentials": {
+        "telegramApi": {
+          "id": "AWdPZ5vv96qWA7TV",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"reply\": \"{{ $json.output }}\" }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        656
+      ],
+      "id": "de6773a9-6cc7-4676-886e-3d29e7f210cf",
+      "name": "main1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "Здравствуйте! 👋 Я ИИ-консультант страховой компании «Коммеск».\nЯ помогу вам подобрать страховку и отвечу на любые вопросы.\n\nВот наши основные направления:\n🛡 Пенсия (Пенсионный аннуитет)\n🏢 Бизнес (Групповое срочное страхование)\n🤝 Сострахование (Комплексное страхование)\n💼 Заемщикам (Страхование жизни)\n🩺 Здоровье (Программы: от НС, ОРВИ, COVID-19)\n🌱 Жизнь (Накопительные и срочные программы)\n\nНапишите название категории или конкретного продукта, который вас интересует!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        -160
+      ],
+      "id": "899a1c81-fab7-4473-a2f8-1dfdc693091c",
+      "name": "to greet",
+      "webhookId": "9c5e76d2-a3eb-4024-9639-eb9193957e76",
+      "credentials": {
+        "telegramApi": {
+          "id": "AWdPZ5vv96qWA7TV",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"reply\": \"Здравствуйте! 👋 Я ИИ-консультант страховой компании «Коммеск».\nЯ помогу вам подобрать страховку и отвечу на любые вопросы.\n\nВот наши основные направления:\n🛡 Пенсия (Пенсионный аннуитет)\n🏢 Бизнес (Групповое срочное страхование)\n🤝 Сострахование (Комплексное страхование)\n💼 Заемщикам (Страхование жизни)\n🩺 Здоровье (Программы: от НС, ОРВИ, COVID-19)\n🌱 Жизнь (Накопительные и срочные программы)\n\nНапишите название категории или конкретного продукта, который вас интересует!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        -16
+      ],
+      "id": "cff41652-94ca-4531-abc9-766893b6663b",
+      "name": "to greet1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "main",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "main1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "to greet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "to greet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "chat warning",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Support service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chat warning": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1aab6fa9-2c92-4214-afc2-c67e7f08bb7f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74811a30db628ca505baa7b1f1837af4ab2b0e48f620b55488ae76dd383798f1"
+  },
+  "id": "L99tFq52cL1iOd48",
+  "tags": []
+}
